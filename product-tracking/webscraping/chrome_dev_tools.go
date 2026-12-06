@@ -95,6 +95,10 @@ func (d *DevTools) Execute(ctx context.Context) {
 			slog.Error("Product page loading problems.", "product_id ", v.ID)
 		}
 
+		pageX := rand.Intn(1900) + rand.Intn(20)
+		pageY := rand.Intn(1000) + rand.Intn(80)
+		page.Mouse.Scroll(float64(pageX), float64(pageY), 5)
+
 		tags := strings.Split(v.TagId, ";")
 		for _, tag := range tags {
 
@@ -108,6 +112,7 @@ func (d *DevTools) Execute(ctx context.Context) {
 				el, er := page.Timeout(time.Second * 5).Element("button[type='submit']")
 				if er == nil {
 
+					el.ScrollIntoView()
 					el.Click(proto.InputMouseButtonLeft, 1)
 					page.MustScreenshot(strconv.Itoa(v.ID) + "retry" + ".png")
 				}
