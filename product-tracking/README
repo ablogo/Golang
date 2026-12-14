@@ -7,11 +7,11 @@ Requirements
  - Golang 1.25.6
  - Postgresql Database
  - Golang package go-rod/rod 0.116.2
- - Browser (Chrome, Edge, Opera, FireFox)
+ - Browser that supports DevTools Protocol (Chrome, Edge, Opera, FireFox)
 
 How to use it
 --------------
-1. Create a database on Postgresql and run the included script postgresql.sql
+1. Create a database on Postgresql and run the included script postgresql.sql to create the required tables.
 
 2. Compile the source code to obtain a single standalone executable binary.
 ```bash
