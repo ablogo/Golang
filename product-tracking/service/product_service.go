@@ -21,10 +21,12 @@ func (s *ProductService) Create(new_product model.Product) (product *model.Produ
 	if db_result != nil {
 		return nil
 	}
+
+	s.RegisterPrice(new_product.ID, new_product.InitialPrice, "")
 	return &new_product
 }
 
-func (s *ProductService) RegisterPrice(product_id int, cleaned_price float64, website_text string) error {
+func (s *ProductService) RegisterPrice(product_id int, cleaned_price float32, website_text string) error {
 	price := model.Price{
 		ProductID: product_id,
 		Price:     cleaned_price,
@@ -35,22 +37,22 @@ func (s *ProductService) RegisterPrice(product_id int, cleaned_price float64, we
 	return db_result
 }
 
-func (s *ProductService) GetById(id int, history bool) (product *model.Product) {
+func (s *ProductService) GetById(product_id int, history bool) (product *model.Product) {
 	if history {
-		product = s.Repo.GetByIdWithHistoricalPrices(s.Ctx, id)
+		product = s.Repo.GetByIdWithHistoricalPrices(s.Ctx, product_id)
 	} else {
-		product = s.Repo.GetById(s.Ctx, id)
+		product = s.Repo.GetById(s.Ctx, product_id)
 	}
 	return
 }
 
-func (s *ProductService) GetChartInfoById(id int) (product *model.ChartInfo) {
-	product = s.Repo.GetChartInfoById(s.Ctx, id)
+func (s *ProductService) GetChartInfoById(product_id int) (product *model.ChartInfo) {
+	product = s.Repo.GetChartInfoById(s.Ctx, product_id)
 	return
 }
 
-func (s *ProductService) GetHistoricalLowestPricesById(id int) (prices *[]model.Price) {
-	prices = s.Repo.GetHistoricalLowestPricesById(s.Ctx, id)
+func (s *ProductService) GetHistoricalLowestPricesById(product_id int) (prices *[]model.Price) {
+	prices = s.Repo.GetHistoricalLowestPricesById(s.Ctx, product_id)
 	return
 }
 
@@ -78,13 +80,13 @@ func (s *ProductService) ChangeTrackedStatus(product_id int) error {
 	return result
 }
 
-func (s *ProductService) IsLowestPrice(id int, price float64) bool {
-	result := s.Repo.CallProcedure(s.Ctx, id, price)
+func (s *ProductService) IsLowestPrice(product_id int, price float64) bool {
+	result := s.Repo.CallProcedure(s.Ctx, product_id, price)
 	return result
 }
 
-func (s *ProductService) Delete(id int) bool {
-	result := s.Repo.Delete(s.Ctx, id)
+func (s *ProductService) Delete(product_id int) bool {
+	result := s.Repo.Delete(s.Ctx, product_id)
 
 	if result != nil {
 		return true
@@ -103,10 +105,11 @@ func (s *ProductService) Update(updated_product model.Product) bool {
 	}
 }
 
-func (s *ProductService) UpdatePrice(Id int, price int) bool {
-	result := s.Repo.UpdatePrice(s.Ctx, Id, price)
+func (s *ProductService) UpdatePrice(product_id int, price int) bool {
+	result := s.Repo.UpdatePrice(s.Ctx, product_id, price)
 
 	if result != nil {
+		s.Repo.UpdateTodayHistoricalPrice(s.Ctx, product_id, price)
 		return true
 	} else {
 		return false

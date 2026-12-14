@@ -18,6 +18,7 @@ type ProductRepository interface {
 	ChangeTrackedStatus(ctx context.Context, product_id int) error
 	Update(ctx context.Context, product *model.Product) error
 	UpdatePrice(ctx context.Context, id int, price int) error
+	UpdateTodayHistoricalPrice(ctx context.Context, id int, price int) error
 	Delete(ctx context.Context, id int) error
 	RegisterPrice(ctx context.Context, price *model.Price) error
 	CallProcedure(ctx context.Context, product_id int, price float64) bool

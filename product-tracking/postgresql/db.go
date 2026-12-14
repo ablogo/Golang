@@ -32,7 +32,7 @@ Retry:
 	if err := pool.Ping(ctx); err != nil {
 		count++
 		if count <= 2 {
-			time.Sleep(time.Second * 20)
+			time.Sleep(time.Second * 10)
 			goto Retry
 		}
 

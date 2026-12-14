@@ -13,6 +13,7 @@ import (
 	"product-tracking/service"
 
 	"github.com/go-rod/rod"
+	"github.com/go-rod/rod/lib/input"
 	"github.com/go-rod/rod/lib/launcher"
 	"github.com/go-rod/rod/lib/proto"
 )
@@ -106,15 +107,21 @@ func (d *DevTools) Execute(ctx context.Context) {
 			if err != nil {
 
 				check(err, v.ID)
+
+				page.Keyboard.Type(input.End)
+				page.Keyboard.Type(input.Home)
+
 				page.MustScreenshot(strconv.Itoa(v.ID) + ".png")
 				count++
 
-				el, er := page.Timeout(time.Second * 5).Element("button[type='submit']")
-				if er == nil {
+				if strings.Contains(v.Url, "amazon") {
+					el, er := page.Timeout(time.Second * 5).Element("button[type='submit']")
+					if er == nil {
 
-					el.ScrollIntoView()
-					el.Click(proto.InputMouseButtonLeft, 1)
-					page.MustScreenshot(strconv.Itoa(v.ID) + "retry" + ".png")
+						el.ScrollIntoView()
+						el.Click(proto.InputMouseButtonLeft, 1)
+						page.MustScreenshot(strconv.Itoa(v.ID) + "retry" + ".png")
+					}
 				}
 
 				if count < 2 {
@@ -138,7 +145,7 @@ func (d *DevTools) Execute(ctx context.Context) {
 				}
 			}
 
-			d.ProductSvc.RegisterPrice(v.ID, clean_price, price)
+			d.ProductSvc.RegisterPrice(v.ID, float32(clean_price), price)
 			time.Sleep(time.Second * time.Duration(rand.Intn(20)+6))
 		}
 	}

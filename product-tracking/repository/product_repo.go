@@ -313,6 +313,21 @@ func (r *ProductRepo) Update(ctx context.Context, product *model.Product) error 
 	return nil
 }
 
+func (r *ProductRepo) UpdateTodayHistoricalPrice(ctx context.Context, id int, price int) error {
+	query := `UPDATE prices SET price = $1 WHERE product_id = $2 and DATE(created_at) = CURRENT_DATE`
+
+	commandTag, err := r.DB.Exec(ctx, query, price, id)
+	if err != nil {
+		slog.Error("Fail update today historical price.", "description", err.Error())
+		return err
+	}
+
+	if commandTag.RowsAffected() == 0 {
+		return errors.New("Product not found for update on prices")
+	}
+	return nil
+}
+
 func (r *ProductRepo) UpdatePrice(ctx context.Context, id int, price int) error {
 	query := `UPDATE product SET price = $1 WHERE id = $2`
 
